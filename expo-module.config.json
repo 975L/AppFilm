@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["C975LFilmModule"]
+  },
+  "android": {
+    "modules": ["com.c975l.film.FilmModule"]
+  }
+}

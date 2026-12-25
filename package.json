@@ -1,0 +1,89 @@
+{
+  "name": "@c975l/app-film",
+  "version": "1.0.0",
+  "description": "Films made on the phone by the c975L mobile apps (Expo / React Native): an MP4 from drawn images and a music, encoded by the system's own encoder.",
+  "keywords": [
+    "expo",
+    "react-native",
+    "expo-module",
+    "mp4",
+    "video-encoder",
+    "mediacodec",
+    "avassetwriter",
+    "c975l"
+  ],
+  "homepage": "https://github.com/975L/AppFilm#readme",
+  "bugs": "https://github.com/975L/AppFilm/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/975L/AppFilm.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Laurent Marquet",
+    "email": "laurent.marquet@laposte.net",
+    "url": "https://github.com/LaurentMarquet"
+  },
+  "contributors": [
+    {
+      "name": "975L Community",
+      "email": "contact@975l.com",
+      "url": "https://github.com/975L"
+    }
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./testing": "./dist/testing/index.js",
+    "./testing/stubs/*": "./dist/testing/stubs/*.js",
+    "./package.json": "./package.json",
+    "./*": "./dist/src/*.js"
+  },
+  "files": [
+    "dist",
+    "skills",
+    "android",
+    "!android/build",
+    "!android/src/androidTest",
+    "ios",
+    "!ios/Package.swift",
+    "!ios/Tests",
+    "expo-module.config.json",
+    "ChangeLog.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "audit-deps": "npm audit --audit-level=high",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "pack-check": "publint --strict",
+    "lint": "eslint .",
+    "lint-types": "eslint -c eslint.typed.config.mjs .",
+    "format": "prettier --check .",
+    "format-fix": "prettier --write .",
+    "types": "tsc --noEmit",
+    "test": "node --import ./tests/setup.ts --test tests/*.test.ts",
+    "coverage": "c8 npm test",
+    "qa": "npm run audit-deps && npm run format && npm run lint && npm run lint-types && npm run types && npm run coverage && npm run build && npm run pack-check",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "expo": ">=58.0.0"
+  },
+  "devDependencies": {
+    "@c975l/app-core": "^1.0.0",
+    "@types/node": "^22.19.0",
+    "@types/react": "~19.3.0",
+    "c8": "^12.0.0",
+    "eslint": "^9.0.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "expo": "~58.1.5",
+    "prettier": "^3.10.3",
+    "publint": "^0.3.25",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.64.0"
+  }
+}

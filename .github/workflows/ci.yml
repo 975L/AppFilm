@@ -1,0 +1,187 @@
+name: CI
+
+# main only: dev carries the same commit
+on:
+    push:
+        branches: [main]
+    pull_request:
+
+# A run the next push has superseded is cancelled rather than left to finish
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+# Without this block, the token would inherit the repository's default permissions, which are write
+permissions:
+    contents: read
+
+jobs:
+    quality:
+        runs-on: ubuntu-latest
+
+        # At job level, a step's condition cannot read the secrets
+        env:
+            CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+                  cache: npm
+
+            - name: Dependencies
+              run: npm ci
+
+            # The scripts of "npm run qa", one by one so a failure names its step
+            - name: Audit
+              run: npm run audit-deps
+
+            - name: Format
+              run: npm run format
+
+            - name: Lint and complexity
+              run: npm run lint
+
+            - name: Lint with the types
+              run: npm run lint-types
+
+            - name: Types
+              run: npm run types
+
+            - name: Tests and coverage
+              run: npm run coverage
+
+            - name: Build
+              run: npm run build
+
+            - name: Published archive
+              run: npm run pack-check
+
+            # Without the secret, the upload is skipped rather than failing the CI
+            - name: Coverage to Codacy
+              if: env.CODACY_PROJECT_TOKEN != ''
+              uses: codacy/codacy-coverage-reporter-action@89d6c85cfafaec52c72b6c5e8b2878d33104c699 # v1.3.0
+              with:
+                  project-token: ${{ env.CODACY_PROJECT_TOKEN }}
+                  coverage-reports: coverage/lcov.info
+
+    # Quality stays on the job above, on the oldest Node the package is tested with: this job asks whether it still runs on the one that publishes it
+    tests:
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Dependencies
+              run: npm ci
+
+            - name: Tests
+              run: npm test
+
+    # The Kotlin code, compiled in an app then run on an emulator: a film made and read again
+    android:
+        runs-on: ubuntu-latest
+        timeout-minutes: 60
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: 17
+
+            - name: Package
+              run: |
+                  npm ci
+                  mkdir "$RUNNER_TEMP/package"
+                  npm pack --pack-destination "$RUNNER_TEMP/package"
+
+            # The package is tried as an app gets it: from its archive, in an app of its own
+            - name: Throwaway app
+              working-directory: ${{ runner.temp }}
+              run: |
+                  npx --yes create-expo-app@5.0.0 app --template blank@sdk-58 --yes
+                  cd app
+                  npm install "$RUNNER_TEMP"/package/*.tgz
+                  node -e 'const fs = require("fs"); const app = JSON.parse(fs.readFileSync("app.json")); app.expo.android = { ...app.expo.android, package: "com.c975l.filmtest" }; app.expo.ios = { ...app.expo.ios, bundleIdentifier: "com.c975l.filmtest" }; fs.writeFileSync("app.json", JSON.stringify(app));'
+
+            # The tests stay out of the archive: they are laid beside the installed sources
+            - name: Tests of the module
+              run: |
+                  module="$RUNNER_TEMP/app/node_modules/@c975l/app-film/android/src"
+                  cp -r android/src/androidTest "$module/"
+                  mkdir "$module/androidTest/assets"
+                  cp ios/Tests/tone.m4a "$module/androidTest/assets/"
+
+            - name: Android project
+              working-directory: ${{ runner.temp }}/app
+              run: npx expo prebuild --platform android
+
+            # The runner lets its users reach the hardware acceleration, which an emulator needs
+            - name: Hardware acceleration
+              run: |
+                  echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+                  sudo udevadm control --reload-rules
+                  sudo udevadm trigger --name-match=kvm
+
+            - name: Tests on an emulator
+              uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+              with:
+                  api-level: 34
+                  arch: x86_64
+                  working-directory: ${{ runner.temp }}/app/android
+                  script: ./gradlew :c975l-app-film:connectedDebugAndroidTest -PreactNativeArchitectures=x86_64
+
+    # The Swift code: its film made and read again on a simulator, then the whole module compiled in an app
+    ios:
+        runs-on: macos-latest
+        timeout-minutes: 60
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Package
+              run: |
+                  npm ci
+                  mkdir "$RUNNER_TEMP/package"
+                  npm pack --pack-destination "$RUNNER_TEMP/package"
+
+            # The package is tried as an app gets it: from its archive, in an app of its own
+            - name: Throwaway app
+              working-directory: ${{ runner.temp }}
+              run: |
+                  npx --yes create-expo-app@5.0.0 app --template blank@sdk-58 --yes
+                  cd app
+                  npm install "$RUNNER_TEMP"/package/*.tgz
+                  node -e 'const fs = require("fs"); const app = JSON.parse(fs.readFileSync("app.json")); app.expo.android = { ...app.expo.android, package: "com.c975l.filmtest" }; app.expo.ios = { ...app.expo.ios, bundleIdentifier: "com.c975l.filmtest" }; fs.writeFileSync("app.json", JSON.stringify(app));'
+
+            - name: Tests on a simulator
+              working-directory: ios
+              run: |
+                  phone=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+                  xcodebuild test -scheme C975LFilm -destination "id=$phone"
+
+            - name: Module compiled in an app
+              working-directory: ${{ runner.temp }}/app
+              run: |
+                  npx expo prebuild --platform ios
+                  cd ios
+                  xcodebuild build -workspace ./*.xcworkspace -scheme C975LFilm -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO

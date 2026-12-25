@@ -1,0 +1,12 @@
+node_modules
+dist
+coverage
+*.tgz
+android/build
+ios/.build
+ios/.swiftpm
+
+### Local tooling (AI / IDE) ###
+/.claude/
+/.idea/
+/.vscode/
