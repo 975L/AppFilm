@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1
+
+Busy encoder waited for longer, first version on npm
+
+- `film`: busy encoder waited for up to 60 seconds instead of 10, with an error of its own on iPhone when it takes too long (25/12/2026)
+- Tests on the iPhone simulator started once it has finished booting (25/12/2026)
+
 ## v1.0.0
 
 Films made on the phone by the c975L mobile apps

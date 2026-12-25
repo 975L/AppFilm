@@ -4,8 +4,8 @@ import UIKit
 
 // Writes a film: its images encoded in H.264, its music copied as it is
 final class FilmWriter {
-  // How long the phone's encoder is waited for before it is given up, in seconds
-  private static let patience = 10.0
+  // How long a silent encoder is waited for, in seconds: one that fails says so at once, a busy one can take long
+  private static let patience = 60.0
 
   private let order: FilmOrder
   private let painter: FramePainter
@@ -153,8 +153,11 @@ final class FilmWriter {
   private func wait(until ready: () -> Bool) throws {
     let limit = Date().addingTimeInterval(Self.patience)
     while !ready() {
-      guard .writing == writer.status, limit > Date() else {
+      guard .writing == writer.status else {
         throw failure()
+      }
+      guard limit > Date() else {
+        throw FilmError(reason: "The encoder takes too long")
       }
       if try !copyMusic() {
         Thread.sleep(forTimeInterval: 0.005)

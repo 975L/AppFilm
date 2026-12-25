@@ -15,7 +15,7 @@ import java.nio.ByteBuffer
 
 // How long the phone's encoder is waited for at once, in microseconds, and in all before it is given up, in milliseconds
 private const val WAIT = 10_000L
-private const val PATIENCE = 10_000L
+private const val PATIENCE = 60_000L
 
 // The room for one packet of the music
 private const val PACKET = 256 * 1024

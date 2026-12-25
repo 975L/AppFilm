@@ -180,6 +180,7 @@ jobs:
               working-directory: ios
               run: |
                   phone=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+                  xcrun simctl bootstatus "$phone" -b
                   xcodebuild test -scheme C975LFilm -destination "id=$phone"
 
             - name: Module compiled in an app
