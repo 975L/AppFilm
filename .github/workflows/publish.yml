@@ -9,7 +9,12 @@ permissions:
     contents: read
 
 jobs:
+    # The Kotlin and Swift code is only tried here: a film that fails on a phone is never published
+    ci:
+        uses: ./.github/workflows/ci.yml
+
     npm:
+        needs: ci
         runs-on: ubuntu-latest
 
         # id-token proves to npm which repository publishes (trusted publishing), so no npm token is kept anywhere
@@ -32,9 +37,6 @@ jobs:
 
             - name: Dependencies
               run: npm ci
-
-            - name: Tests
-              run: npm test
 
             # A version already on npm is left as it is, so the job can be run again
             - name: Publication

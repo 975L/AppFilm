@@ -34,6 +34,7 @@ class FilmWriter(private val order: FilmOrder, assets: AssetManager?) {
   private var muxer: MediaMuxer? = null
   private var videoTrack = -1
   private var musicTrack = -1
+  private var musicLead = 0L
   private var images = 0L
   private var finished = false
 
@@ -45,6 +46,9 @@ class FilmWriter(private val order: FilmOrder, assets: AssetManager?) {
     val track = (0 until reader.trackCount).firstOrNull { reader.getTrackFormat(it).getString(MediaFormat.KEY_MIME) == MediaFormat.MIMETYPE_AUDIO_AAC }
       ?: throw IllegalArgumentException("The music has no AAC track")
     reader.selectTrack(track)
+
+    // An AAC file often starts before zero, with the silence its encoder needs, a time the muxer refuses
+    musicLead = maxOf(0L, -reader.sampleTime)
     val format = reader.getTrackFormat(track).also { musicFormat = it }
 
     File(order.output).delete()
@@ -172,12 +176,12 @@ class FilmWriter(private val order: FilmOrder, assets: AssetManager?) {
   private fun copyMusic(end: Long) {
     val reader = checkNotNull(music) { "The film is closed" }
     val about = MediaCodec.BufferInfo()
-    while (reader.sampleTime in 0 until end) {
+    while (0 <= reader.sampleTrackIndex && reader.sampleTime < end) {
       val size = reader.readSampleData(packet, 0)
       if (0 > size) {
         return
       }
-      about.set(0, size, reader.sampleTime, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+      about.set(0, size, reader.sampleTime + musicLead, MediaCodec.BUFFER_FLAG_KEY_FRAME)
       checkNotNull(muxer) { "The film is closed" }.writeSampleData(musicTrack, packet, about)
       reader.advance()
     }

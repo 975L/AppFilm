@@ -6,7 +6,9 @@ Films made on the phone by the c975L mobile apps
 
 - `film`: MP4 as long as its music, each of its images drawn from a list of pictures, rectangles, circles, curves and texts (25/12/2026)
 - `film`: encoding by the phone's own encoder, MediaCodec on Android and AVAssetWriter on iOS, the AAC music copied as it is (25/12/2026)
+- `film`: music whose first packet stands before zero kept on Android (25/12/2026)
 - `film`: progress told, film stopped on demand, no file left by a film stopped or failed (25/12/2026)
 - `film`: width of a text in a font of the app or of the phone (25/12/2026)
 - `testing`: stub of the phone writing films, to run an app's films with `node --test` (25/12/2026)
 - Skill for the coding agents of the apps, shipped in the package and checked by a test (25/12/2026)
+- Publication on npm once the tests on an emulator and a simulator have passed (25/12/2026)

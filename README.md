@@ -3,6 +3,8 @@
 [![GitHub](https://img.shields.io/github/license/975L/AppFilm)](https://github.com/975L/AppFilm/blob/main/LICENSE)
 [![npm version](https://img.shields.io/npm/v/@c975l/app-film)](https://www.npmjs.com/package/@c975l/app-film)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/975L/AppFilm/badge)](https://scorecard.dev/viewer/?uri=github.com/975L/AppFilm)
+[![Codacy Grade](https://app.codacy.com/project/badge/Grade/0b5eb045d00f4944ba4d4cad66e3bbe4)](https://app.codacy.com/gh/975L/AppFilm/dashboard)
+[![Codacy Coverage](https://app.codacy.com/project/badge/Coverage/0b5eb045d00f4944ba4d4cad66e3bbe4)](https://app.codacy.com/gh/975L/AppFilm/dashboard)
 
 <p align="center"><img src="https://raw.githubusercontent.com/975L/AppFilm/main/.github/images/AppFilm.png" alt="AppFilm" width="640"></p>
 
@@ -167,7 +169,7 @@ npm run qa
 | `build` | The compiled package, in `dist/` |
 | `pack-check` | publint: the published archive and its exports |
 
-The native code is tested by GitHub alone, which needs neither Android Studio nor Xcode here: a film is made then read again on an Android emulator and on an iPhone simulator, and the module is compiled in a throwaway app. The drawing and the encoding use nothing of Expo, so these tests run without it.
+The native code is tested by GitHub alone, which needs neither Android Studio nor Xcode here: a film is made then read again on an Android emulator and on an iPhone simulator, and the module is compiled in a throwaway app. The drawing and the encoding use nothing of Expo, so these tests run without it. A version is published on npm only once they have passed.
 
 The package ships compiled JavaScript with its types, as Node does not run TypeScript from `node_modules`. To try a version in an app before it is published, run `npm pack`, then `npm install --no-save` with the archive in the app.
 
