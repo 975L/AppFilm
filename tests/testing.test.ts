@@ -36,14 +36,12 @@ test("exports paths that exist", () => {
   }
 });
 
-// The version is written twice, Gradle not reading package.json
+// A push writes the version in package.json alone: a copy of it elsewhere would stay behind
 test("gives the Android module the version of the package", () => {
   const gradle = readFileSync(new URL("../android/build.gradle", import.meta.url), "utf8");
 
-  assert.deepEqual(
-    [...gradle.matchAll(/version(?:Name)? =? ?['"]([^'"]+)['"]/g)].map((match) => match[1]),
-    [packageJson.version, packageJson.version],
-  );
+  assert.match(gradle, /^version = .*file\('\.\.\/package\.json'\)\)\.version$/m);
+  assert.match(gradle, /versionName project\.version/);
 });
 
 // A name changed on one side alone would leave the app without its module, at run time only

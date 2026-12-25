@@ -4,13 +4,13 @@ plugins {
 }
 
 group = 'com.c975l.film'
-version = '1.0.0'
+version = new groovy.json.JsonSlurper().parse(file('../package.json')).version
 
 android {
   namespace "com.c975l.film"
   defaultConfig {
     versionCode 1
-    versionName "1.0.0"
+    versionName project.version.toString()
     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
   }
 }

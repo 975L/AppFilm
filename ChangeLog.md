@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.2
+
+Version of the Android module read in package.json, first version on npm
+
+- Android module: version read in `package.json` instead of written a second time (25/12/2026)
+
 ## v1.0.1
 
 Busy encoder waited for longer, first version on npm
