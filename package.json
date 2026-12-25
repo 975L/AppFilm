@@ -1,6 +1,6 @@
 {
   "name": "@c975l/app-film",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Films made on the phone by the c975L mobile apps (Expo / React Native): an MP4 from drawn images and a music, encoded by the system's own encoder.",
   "keywords": [
     "expo",

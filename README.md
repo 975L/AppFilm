@@ -44,6 +44,14 @@ Then follow the full [installation](#installation) section below.
 - **Using it** — [a film](#a-film) · [drawings](#drawings)
 - **Quality** — [tests](#tests) · [AI agent skills](#ai-agent-skills) · [development](#development) · [license](#license)
 
+> [!TIP]
+> If this package **helps you save development time**:
+>
+> - [**star** it on GitHub](https://github.com/975L/AppFilm) — helps others find it
+> - [**open an issue**](https://github.com/975L/AppFilm/issues/new) to share how you use it — genuinely useful feedback
+>
+> And if you'd like to support the work directly, the **Sponsor** button at the top of the GitHub page is there for that. Thank you!
+
 ---
 
 ## Modules
