@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.5
+
+CI no longer failing on an outage of Codacy
+
+- CI: upload of the coverage to Codacy no longer blocking (26/12/2026)
+
 ## v1.0.4
 
 Ways to support the package in the README
