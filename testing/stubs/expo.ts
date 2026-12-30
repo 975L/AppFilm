@@ -1,3 +1,11 @@
+/*
+ * (c) 2026: 975L <contact@975l.com>
+ * (c) 2026: Laurent Marquet <laurent.marquet@laposte.net>
+ *
+ * This source file is subject to the MIT license that is bundled
+ * with this source code in the file LICENSE.
+ */
+
 type Order = { width: number; height: number; scale: number; rate: number; bitrate: number; music: string; output: string };
 
 // The phone a test plays: the length of its music, the step that fails, whether the build holds the module, and what it was asked

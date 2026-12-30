@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.6
+
+License headers and dependencies up to date
+
+- Development dependencies: security advisories fixed within their ranges (30/12/2026)
+- License header on every source file, Kotlin and Swift included (30/12/2026)
+- Dependencies: patched versions forced on those `npm audit` reported (30/12/2026)
+
 ## v1.0.5
 
 CI no longer failing on an outage of Codacy
